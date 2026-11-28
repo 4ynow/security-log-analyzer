@@ -1,12 +1,222 @@
-function initHome() {
-  const searchInput = document.getElementById("search-input");
-  const timeRange = document.getElementById("time-range");
-  const eventsCanvas = document.getElementById("events-chart");
-  const summaryRows = document.getElementById("summary-rows");
-  const calendarView = document.getElementById("calendar-view");
-  const eventMetric = document.getElementById("event-metric");
+let timelineChartInstance = null;
 
-  if (!searchInput || !timeRange || !eventsCanvas || !summaryRows || !calendarView || !eventMetric) {
-    return;
+Chart.defaults.font.family = "'Roboto', sans-serif";
+Chart.defaults.color = '#64748b';
+
+function buildExpectedLabels(range) {
+    const now = Date.now();
+    const HOUR = 3600000;
+    const DAY = 86400000;
+    const labels = [];
+
+    if (range === '24h') {
+        const start = Math.floor((now - 24 * HOUR) / HOUR) * HOUR;
+        for (let i = 0; i < 25; i++) {
+            const iso = new Date(start + i * HOUR).toISOString();
+            labels.push({
+                key: iso.slice(0, 10) + ' ' + iso.slice(11, 13) + ':00:00',
+                display: iso.slice(11, 16)
+            });
+        }
+    } else {
+        const days = range === '7d' ? 7 : 30;
+        const start = Math.floor((now - days * DAY) / DAY) * DAY;
+        for (let i = 0; i <= days; i++) {
+            const dateStr = new Date(start + i * DAY).toISOString().slice(0, 10);
+            labels.push({ key: dateStr, display: dateStr });
+        }
+    }
+
+    return labels;
+}
+
+async function updateTimelineChart(range) {
+    const response = await fetch(`/server/api/timeline.php?range=${range}`);
+    const data = await response.json();
+
+    const expected = buildExpectedLabels(range);
+    const counts = {};
+    data.forEach(item => { counts[item.time] = item.count; });
+
+    const canvas = document.getElementById('events-chart');
+
+    if (timelineChartInstance && timelineChartInstance.canvas !== canvas) {
+        timelineChartInstance.destroy();
+        timelineChartInstance = null;
+    }
+
+    const chartLabels = expected.map(e => e.display);
+    const chartData = expected.map(e => counts[e.key] || 0);
+
+    if (timelineChartInstance) {
+        timelineChartInstance.data.labels = chartLabels;
+        timelineChartInstance.data.datasets[0].data = chartData;
+        timelineChartInstance.update();
+        return;
+    }
+
+    timelineChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                data: chartData,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.08)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                pointBackgroundColor: '#3b82f6',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 1.5,
+                pointHoverBackgroundColor: '#ffffff',
+                pointHoverBorderColor: '#3b82f6',
+                pointHoverBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: 'index' },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#f1f5f9',
+                    bodyColor: '#cbd5e1',
+                    padding: 10,
+                    cornerRadius: 8,
+                    displayColors: false
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        maxRotation: 0,
+                        minRotation: 0,
+                        autoSkip: true,
+                        maxTicksLimit: 8,
+                        color: '#64748b',
+                        padding: 8
+                    },
+                    grid: { display: false },
+                    border: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                        color: '#64748b',
+                        padding: 8
+                    },
+                    grid: {
+                        color: '#eef2f6',
+                        drawTicks: false
+                    },
+                    border: { display: false }
+                }
+            }
+        }
+    });
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function makeEmptyBox() {
+    const box = document.createElement('div');
+    box.className = 'calendar-box empty';
+    return box;
+}
+
+async function renderCalendar(month, year) {
+    const response = await fetch(`/server/api/calendar.php?month=${month}&year=${year}`);
+    const data = await response.json();
+
+    const dateSeverities = {};
+    data.forEach(item => { dateSeverities[item.date] = item.top_severity; });
+
+    const calendarView = document.getElementById('calendar-view');
+    calendarView.innerHTML = '';
+
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const firstDayIndex = new Date(year, month - 1, 1).getDay();
+
+    for (let i = 0; i < firstDayIndex; i++) {
+        calendarView.appendChild(makeEmptyBox());
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const severity = dateSeverities[dateStr];
+
+      const box = document.createElement('div');
+      box.className = 'calendar-box';
+      box.textContent = day;
+
+      const now = new Date();
+      const isToday = day === now.getDate() && Number(month) === now.getMonth() + 1 && Number(year) === now.getFullYear();
+      if (isToday) box.classList.add('today');
+
+      if (severity) {
+          box.classList.add(`cal-${severity}`);
+          box.title = `${dateStr} · ${severity.toUpperCase()}`;
+      } else {
+          box.title = `${dateStr} · No events`;
+      }
+
+      calendarView.appendChild(box);
   }
+
+
+    const totalCells = Math.ceil((firstDayIndex + daysInMonth) / 7) * 7;
+    const trailing = totalCells - firstDayIndex - daysInMonth;
+    for (let i = 0; i < trailing; i++) {
+        calendarView.appendChild(makeEmptyBox());
+    }
+}
+
+function initCalendar() {
+    const monthSelect = document.getElementById('cal-month');
+    const yearSelect = document.getElementById('cal-year');
+    if (!monthSelect || !yearSelect) return;
+
+    const currentDate = new Date();
+    const currentMonth = currentDate.getMonth() + 1;
+    const currentYear = currentDate.getFullYear();
+
+    MONTHS.forEach((m, i) => {
+        const opt = document.createElement('option');
+        opt.value = i + 1;
+        opt.textContent = m;
+        if (i + 1 === currentMonth) opt.selected = true;
+        monthSelect.appendChild(opt);
+    });
+
+    for (let y = currentYear - 2; y <= currentYear + 2; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        if (y === currentYear) opt.selected = true;
+        yearSelect.appendChild(opt);
+    }
+
+    const refresh = () => renderCalendar(monthSelect.value, yearSelect.value);
+    monthSelect.addEventListener('change', refresh);
+    yearSelect.addEventListener('change', refresh);
+
+    renderCalendar(currentMonth, currentYear);
+}
+
+function initHome() {
+    const timeRange = document.getElementById('time-range');
+    const canvas = document.getElementById('events-chart');
+
+    if (timeRange && canvas) {
+        timeRange.addEventListener('change', (e) => updateTimelineChart(e.target.value));
+        updateTimelineChart('24h');
+    }
+
+    initCalendar();
 }
