@@ -28,7 +28,7 @@ $stmt = $db->prepare("
 $stmt->execute([
     $data['agent_id'],
     $data['username']   ?? 'unknown', 
-    $data['timestamp']  ?? date('c'),
+    $data['timestamp']  ?? gmdate('Y-m-d H:i:s'),
     $data['source']     ?? 'unknown',
     $data['event_type'] ?? 'unknown',
     $data['source_ip']  ?? null,
