@@ -6,12 +6,13 @@
         <meta name="description" content="Log Sec SIEM Dashboard">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search,home,description,monitoring,timeline,shield,settings,expand" />
         <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search,home,description,monitoring,timeline,shield,settings" />
         <link rel="stylesheet" href="style.css">
         <link rel="stylesheet" href="home/home.css">
         <script src="home/home.js" defer></script>
         <script src="app.js" defer></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <link rel="icon" type="image/png" href="xicon.png">
         <title>LogSec Dashboard</title>
     </head>
@@ -62,5 +63,12 @@
             
             <main id="app"></main>
         </div>
+        <div class="expand-gate">
+            <div class="expand-gate-pill">
+                <span class="material-symbols-outlined">expand</span>
+                <p>Please expand your window to continue.</p>
+            </div>
+        </div>
     </body>
 </html>
+
