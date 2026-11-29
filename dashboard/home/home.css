@@ -1,3 +1,7 @@
+* {
+  overflow: hidden;
+}
+
 .home {
   display: flex;
   flex-direction: column;
@@ -149,7 +153,7 @@
     margin: 0;
     font-size: 15px;
     font-weight: 500;
-    color: #334155;
+    color: #000000;
 }
 
 .calendar-controls {
@@ -182,7 +186,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #68717c;
+    color: #4b4c4e;
 }
 
 #calendar-view {
@@ -221,14 +225,138 @@
     cursor: default;
 }
 
+#calendar-h3 {
+  color: #000;
+}
+
 .calendar-box.empty:hover {
     transform: none;
     box-shadow: none;
 }
 
-.cal-info     { background-color: #bbd8ff; color: #334155; }
-.cal-low      { background-color: #9fffc1; color: #334155; }
-.cal-medium   { background-color: #fde68a; color: #334155; }
-.cal-high     { background-color: #ff7a7a; color: #334155; }
-.cal-critical { background-color: #dc2626; color: #ffffff; }
+.calendar-main {
+    display: flex;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+}
 
+.calendar-grid {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+.calendar-legend {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 350;
+    color: #151515;
+    white-space: nowrap;
+}
+
+.legend-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.top-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #0078d4; 
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 450;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.refresh-btn:hover {
+    background-color: #006cbe;
+}
+
+.refresh-btn .material-symbols-outlined {
+    font-size: 18px;
+    color: #ffffff;
+}
+
+.cal-info     { background-color: #2381fb; color: #ffffff; }
+.cal-low      { background-color: #1eff6c; color: #fff; }
+.cal-medium   { background-color: #ffd324; color: #fff; }
+.cal-high     { background-color: #fd2424; color: #fff; }
+.cal-critical { background-color: #9b0000; color: #ffffff; }
+
+.metric-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 16px;
+    width: 100%;
+}
+
+
+#event-metric-chart {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+#metric-legend {
+    width: 45%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.metric-layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.chart-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+#events-chart {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    box-sizing: border-box;
+}
