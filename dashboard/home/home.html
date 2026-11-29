@@ -8,6 +8,10 @@
           <option value="7d">Last 7 days</option>
           <option value="30d">Last 30 days</option>
       </select>
+      <button id="refresh-btn" class="refresh-btn">
+        <span class="material-symbols-outlined">refresh</span>
+        Refresh
+      </button>
   </div>
 
 
@@ -27,23 +31,40 @@
     <div class="right-col">
       <div class="card calendar-card">
           <div class="calendar-header">
-              <h3>Calendar</h3>
+              <h3 id="calendar-h3">Calendar</h3>
               <div class="calendar-controls">
                   <select id="cal-month"></select>
                   <select id="cal-year"></select>
               </div>
           </div>
-          
-          <div class="calendar-days-header">
-              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+
+          <div class="calendar-main">
+              <div class="calendar-grid">
+                  <div class="calendar-days-header">
+                      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                  </div>
+                  <div id="calendar-view"></div>
+              </div>
+
+              <div class="calendar-legend">
+                  <div class="legend-item"><span class="legend-dot cal-info"></span><span>Info</span></div>
+                  <div class="legend-item"><span class="legend-dot cal-low"></span><span>Low</span></div>
+                  <div class="legend-item"><span class="legend-dot cal-medium"></span><span>Medium</span></div>
+                  <div class="legend-item"><span class="legend-dot cal-high"></span><span>High</span></div>
+                  <div class="legend-item"><span class="legend-dot cal-critical"></span><span>Critical</span></div>
+              </div>
           </div>
-          
-          <div id="calendar-view"></div>
       </div>
-      
+
+
       <div class="card metric-card">
-        <h3>Event metric</h3>
-        <div id="event-metric"></div>
+          <h3>Event metric</h3>
+          <div class="metric-layout">
+              <div class="chart-wrapper">
+                  <canvas id="event-metric-chart"></canvas>
+              </div>
+              <div class="calendar-legend" id="metric-legend"></div>
+          </div>
       </div>
     </div>
   </div>
