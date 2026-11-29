@@ -2,7 +2,15 @@
 require '../db.php';
 header('Content-Type: application/json');
 
-$stmt = $db->query("SELECT severity, COUNT(*) as count FROM logs GROUP BY severity");
-$results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$range = $_GET['range'] ?? '24h';
 
-echo json_encode($results);
+if ($range === '24h') {
+    $where = "WHERE timestamp >= datetime('now', '-1 day')";
+} elseif ($range === '7d') {
+    $where = "WHERE timestamp >= datetime('now', '-7 days')";
+} else {
+    $where = "WHERE timestamp >= datetime('now', '-30 days')";
+}
+
+$stmt = $db->query("SELECT severity, COUNT(*) as count FROM logs $where GROUP BY severity");
+echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
