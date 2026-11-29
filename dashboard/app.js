@@ -1,6 +1,7 @@
 const app = document.getElementById("app");
 const allSidebarItems = document.querySelectorAll(".sidebar-item");
 const homeBtn = document.getElementById("nav-home");
+const logoBtn = document.querySelector(".logo");
 
 function setActiveItem(selectedItem) {
     allSidebarItems.forEach((item) => {
@@ -33,5 +34,12 @@ allSidebarItems.forEach((item) => {
 homeBtn.addEventListener("click", () => {
   loadHomeView();
 });
+
+
+if (logoBtn) {
+    logoBtn.addEventListener("click", () => {
+        loadHomeView();
+    });
+}
 
 loadHomeView()
