@@ -21,7 +21,7 @@ AUTH_RULES = [
     {
         "pattern": r"sudo:\s+(\S+)\s+:.*COMMAND=(.*)",
         "event_type": "sudo_command",
-        "severity": "high"
+        "severity": "info"
     }
 ]
 
