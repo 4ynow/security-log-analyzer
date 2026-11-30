@@ -288,6 +288,47 @@ async function updateMetricChart(range) {
     });
 }
 
+async function updateSummaryTable(range) {
+    const tbody = document.getElementById('summary-body');
+    if (!tbody) return;
+
+    const response = await fetch(`/server/api/summary.php?range=${range}`);
+    const data = await response.json();
+
+    tbody.innerHTML = '';
+
+    if (data.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 3;
+        td.textContent = "No events found.";
+        td.style.textAlign = "center";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+    }
+
+    data.forEach(item => {
+        const tr = document.createElement('tr');
+        const tdRule = document.createElement('td');
+        tdRule.className = 'rule-col';
+        tdRule.textContent = item.rule;
+        tdRule.title = item.rule;
+        tr.appendChild(tdRule);
+
+        const tdSev = document.createElement('td');
+        const sev = (item.severity || 'info').toLowerCase();
+        tdSev.textContent = sev.toUpperCase();
+        tdSev.className = `sev-text-${sev}`;
+        tr.appendChild(tdSev);
+
+        const tdCount = document.createElement('td');
+        tdCount.textContent = item.count;
+        tr.appendChild(tdCount);
+
+        tbody.appendChild(tr);
+    });
+}
 
 function initHome() {
     const timeRange = document.getElementById('time-range');
@@ -296,21 +337,26 @@ function initHome() {
 
     if (timeRange && canvas) {
         timeRange.addEventListener('change', (e) => {
-            updateTimelineChart(e.target.value);
-            updateMetricChart(e.target.value);
+            const selectedRange = e.target.value;
+            updateTimelineChart(selectedRange);
+            updateMetricChart(selectedRange);
+            updateSummaryTable(selectedRange);
         });
+
         updateTimelineChart('24h');
+        updateMetricChart('24h');
+        updateSummaryTable('24h');
     }
 
     initCalendar();
-    updateMetricChart('24h');
 
     if (refreshBtn) {
         refreshBtn.addEventListener("click", () => {
             const currentRange = timeRange ? timeRange.value : '24h';
             updateTimelineChart(currentRange);
-            initCalendar();
             updateMetricChart(currentRange);
+            updateSummaryTable(currentRange);
+            initCalendar();
         });
     }
 }
