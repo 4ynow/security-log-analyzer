@@ -14,16 +14,119 @@ AUTH_RULES = [
         "severity": "medium"
     },
     {
+        "pattern": r"Failed keyboard-interactive/pam for (?:invalid user )?(\S+) from (\S+)",
+        "event_type": "ssh_failed",
+        "severity": "medium"
+    },
+    {
+        "pattern": r"Invalid user (\S+) from (\S+)",
+        "event_type": "ssh_invalid_user",
+        "severity": "medium"
+    },
+    {
+        "pattern": r"Accepted publickey for (\S+) from (\S+)",
+        "event_type": "ssh_success",
+        "severity": "info"
+    },
+    {
         "pattern": r"Accepted password for (\S+) from (\S+)",
         "event_type": "ssh_success",
         "severity": "info"
     },
     {
+        "pattern": r"Accepted keyboard-interactive/pam for (\S+) from (\S+)",
+        "event_type": "ssh_success",
+        "severity": "info"
+    },
+    {
+        "pattern": r"error: maximum authentication attempts exceeded for (\S+) from (\S+)",
+        "event_type": "ssh_bruteforce",
+        "severity": "high"
+    },
+    {
+        "pattern": r"[Tt]oo many authentication failures for (\S+) from (\S+)",
+        "event_type": "ssh_bruteforce",
+        "severity": "high"
+    },
+    {
+        "pattern": r"Connection closed by (?:authenticating|invalid) user (\S+) (\S+)",
+        "event_type": "ssh_disconnect",
+        "severity": "low"
+    },
+    {
+        "pattern": r"Disconnected from (?:authenticating|invalid) user (\S+) (\S+)",
+        "event_type": "ssh_disconnect",
+        "severity": "low"
+    },
+    {
+        "pattern": r"pam_unix\(sshd:session\): session opened for user (\S+)",
+        "event_type": "ssh_session_opened",
+        "severity": "info"
+    },
+    {
+        "pattern": r"pam_unix\(sshd:session\): session closed for user (\S+)",
+        "event_type": "ssh_session_closed",
+        "severity": "info"
+    },
+    {
         "pattern": r"sudo:\s+(\S+)\s+:.*COMMAND=(.*)",
         "event_type": "sudo_command",
+        "severity": "low",
+        "fields": {"username": 1, "command": 2}
+    },
+    {
+        "pattern": r"sudo:.*authentication failure;.*user=(\S+)",
+        "event_type": "sudo_failed",
+        "severity": "medium"
+    },
+    {
+        "pattern": r"su:.*FAILED SU \(to \S+\) (\S+) on",
+        "event_type": "su_failed",
+        "severity": "medium"
+    },
+    {
+        "pattern": r"pam_unix\(su:session\): session opened for user (\S+) by",
+        "event_type": "su_session",
+        "severity": "high"
+    },
+    {
+        "pattern": r"useradd\[\d+\]: new user: name=(\S+),",
+        "event_type": "user_added",
+        "severity": "high"
+    },
+    {
+        "pattern": r"userdel\[\d+\]: delete user '(\S+)'",
+        "event_type": "user_deleted",
+        "severity": "high"
+    },
+    {
+        "pattern": r"groupadd\[\d+\]: new group: name=(\S+),",
+        "event_type": "group_added",
+        "severity": "medium"
+    },
+    {
+        "pattern": r"usermod\[\d+\]: add '(\S+)' to group '(\S+)'",
+        "event_type": "group_modified",
+        "severity": "high",
+        "fields": {"username": 1, "group": 2}
+    },
+    {
+        "pattern": r"(?:passwd|chpasswd)\[\d+\]: password changed for (\S+)",
+        "event_type": "password_changed",
+        "severity": "medium"
+    },
+    {
+        "pattern": r"login\[\d+\]: FAILED LOGIN .* FOR '(\S+)'",
+        "event_type": "login_failed",
+        "severity": "medium"
+    },
+    {
+        "pattern": r"pam_unix\(login:session\): session opened for user (\S+)",
+        "event_type": "login_session",
         "severity": "info"
-    }
+    },
 ]
+
 
 def send_log(username, ip, raw_line, event_type, severity):
     payload = {
@@ -39,7 +142,7 @@ def send_log(username, ip, raw_line, event_type, severity):
     headers = {
         "Content-Type": "application/json",
         "X-API-Key": API_KEY,
-        "User-Agent": "LogSec-Agent/1.0",
+        "User-Agent": "LogSec-Agent",
         "Accept": "application/json"
     }
     
@@ -76,17 +179,22 @@ def tail_file(filepath, rule_set):
 def process_line(line, rule_set):
     for rule in rule_set:
         match = re.search(rule["pattern"], line)
-        
-        if match:
-            username = match.group(1)
-            
-            if len(match.groups()) > 1:
-                ip = match.group(2)
-            else:
-                ip = "localhost"
-                
-            send_log(username, ip, line.strip(), rule["event_type"], rule["severity"])
-            break
+        if not match:
+            continue
+
+        fields = rule.get("fields", {"username": 1, "source_ip": 2})
+        groups = match.groups()
+
+        username = "unknown"
+        if "username" in fields and fields["username"] <= len(groups):
+            username = groups[fields["username"] - 1]
+
+        ip = "localhost"
+        if "source_ip" in fields and fields["source_ip"] <= len(groups):
+            ip = groups[fields["source_ip"] - 1]
+
+        send_log(username, ip, line.strip(), rule["event_type"], rule["severity"])
+        break
 
 if __name__ == "__main__":
     print(f"[*] Watching {LOG_FILE}...")
