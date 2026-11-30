@@ -2,6 +2,7 @@
 header("Access-Control-Allow-Origin: *");
 header('Content-Type: application/json');
 require '../db.php';
+require '../headers.php';
 
 $month = $_GET['month'] ?? date('m');
 $year = $_GET['year'] ?? date('Y');
@@ -46,7 +47,17 @@ $sql = "
 ";
 
 $stmt = $db->prepare($sql);
-$stmt->execute([$searchStr]);
+
+try {
+    $stmt->execute([$searchStr]);
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    http_response_code(500);
+    echo json_encode(['error' => 'internal error']);
+    exit;
+}
+
+
 $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 echo json_encode($results);
