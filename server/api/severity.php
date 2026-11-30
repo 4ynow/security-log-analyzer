@@ -1,5 +1,6 @@
 <?php
 require '../db.php';
+require '../headers.php';
 header('Content-Type: application/json');
 
 $range = $_GET['range'] ?? '24h';
