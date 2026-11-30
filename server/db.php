@@ -1,4 +1,5 @@
 <?php
+require 'headers.php';
 
 $db = new PDO('sqlite:' . __DIR__ . '/db/siem.db');
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
