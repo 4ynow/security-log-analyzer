@@ -1,0 +1,57 @@
+<div class="events-page">
+    <div class="topbar">
+        <div class="search-bar">
+            <input id="search-input" type="text" placeholder="Search events...">
+        </div>
+
+        <div class="calendar-controls">
+            <select id="event-month"></select>
+            <select id="event-year"></select>
+        </div>
+
+        <button id="event-refresh-btn" class="refresh-btn">
+            <span class="material-symbols-outlined">refresh</span>
+            Refresh
+        </button>
+    </div>
+
+    <div class="events-content">
+        <div class="card events-table-card">
+            <div class="table-wrapper">
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th>Last Seen</th>
+                            <th>Event Type</th>
+                            <th>Severity</th>
+                            <th>Origin</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody id="events-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card event-details-card">
+            <h3>Event Details</h3>
+            <div id="event-details-content" class="details-content">
+                <p class="empty-state">Select an event from the list to view details.</p>
+            </div>
+            <div class="details-footer">
+                <button id="export-csv-btn" class="export-btn">Export CSV</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="export-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button id="close-modal" class="close-btn">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+        <div class="modal-title">Export CSV</div>
+        <div id="csv-preview" class="csv-preview"></div>
+        <button id="modal-download-btn" class="export-btn">Download CSV</button>
+    </div>
+</div>
