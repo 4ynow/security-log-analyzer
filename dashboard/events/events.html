@@ -21,6 +21,17 @@
                 <table class="events-table">
                     <thead>
                         <tr>
+                            <th class="check-col">
+                                <div class="bulk-tools">
+                                    <input type="checkbox" id="select-all">
+                                    <button id="delete-selected-btn" class="icon-btn" title="Delete selected">
+                                        <span class="material-symbols-outlined">delete</span>
+                                    </button>
+                                    <button id="export-selected-btn" class="icon-btn" title="Export selected">
+                                        <span class="material-symbols-outlined">file_export</span>
+                                    </button>
+                                </div>
+                            </th>
                             <th>Last Seen</th>
                             <th>Event Type</th>
                             <th>Severity</th>
@@ -39,7 +50,9 @@
                 <p class="empty-state">Select an event from the list to view details.</p>
             </div>
             <div class="details-footer">
-                <button id="export-csv-btn" class="export-btn">Export CSV</button>
+                <button id="export-csv-btn" class="export-btn">
+                    Export CSV
+                </button>
             </div>
         </div>
     </div>
@@ -55,3 +68,4 @@
         <button id="modal-download-btn" class="export-btn">Download CSV</button>
     </div>
 </div>
+
