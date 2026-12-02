@@ -202,6 +202,10 @@ body {
 .export-btn {
     width: 100%;
     padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     background-color: #ffffff;
     color: #0078d4;
     border: 1px solid #0078d4;
@@ -211,6 +215,10 @@ body {
     font-family: 'Roboto', sans-serif;
     cursor: pointer;
     box-shadow: none;
+}
+
+.export-btn .material-symbols-outlined {
+    font-size: 18px;
 }
 
 .sev-text-high { color: #fd2424; font-weight: 600; }
@@ -290,4 +298,37 @@ body {
     overflow: auto;
     max-height: 240px;
     line-height: 1.5;
+}
+
+.check-col {
+    width: 116px;
+    min-width: 116px;
+}
+
+.bulk-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#select-all,
+.row-check {
+    cursor: pointer;
+    accent-color: #0078d4;
+}
+
+.icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.icon-btn .material-symbols-outlined {
+    font-size: 17px;
+    font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0;
 }
