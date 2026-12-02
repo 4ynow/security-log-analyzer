@@ -11,7 +11,7 @@ $whereClause = "WHERE 1=1";
 $params = [];
 
 if ($month && $year) {
-    $whereClause .= " AND strftime('%Y-%m', timestamp) = ?";
+    $whereClause .= " AND strftime('%Y-%m', timestamp, 'localtime') = ?";
     $params[] = sprintf('%04d-%02d', $year, $month);
 }
 
@@ -21,6 +21,7 @@ $sql = "
         severity,
         source_ip,
         agent_id,
+        MAX(os) AS os,
         MAX(message) AS message,
         COUNT(*) AS count,
         MAX(timestamp) AS last_seen
@@ -30,6 +31,7 @@ $sql = "
     ORDER BY last_seen DESC
     LIMIT 100
 ";
+
 
 $stmt = $db->prepare($sql);
 $stmt->execute($params);
