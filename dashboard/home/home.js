@@ -359,4 +359,5 @@ function initHome() {
             initCalendar();
         });
     }
+    initSearch();
 }
