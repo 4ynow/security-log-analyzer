@@ -13,6 +13,8 @@
         <script src="home/home.js" defer></script>
         <link rel="stylesheet" href="events/events.css">
         <script src="events/events.js" defer></script>
+        <link rel="stylesheet" href="search/search.css">
+        <script src="search/search.js" defer></script>
         <script src="app.js" defer></script>
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <link rel="icon" type="image/png" href="xicon.png">
@@ -22,12 +24,14 @@
         <div class="app-container">
             <aside class="sidebar">
                 <img src="LS_logo.png" alt="Log Sec Logo" class="logo">
-                
+
                 <div class="sidebar-top">
-                    <div class="sidebar-item divider">
+                    <div class="sidebar-item" id="nav-search">
                         <span class="material-symbols-outlined">search</span>
                         <span class="icon-text">Search</span>
                     </div>
+
+                    <hr class="sidebar-divider">
 
                     <div class="sidebar-item" id="nav-home">
                         <span class="material-symbols-outlined">home</span>
@@ -62,7 +66,7 @@
                     </div>
                 </div>
             </aside>
-            
+
             <main id="app"></main>
         </div>
         <div class="expand-gate">
@@ -73,4 +77,3 @@
         </div>
     </body>
 </html>
-
