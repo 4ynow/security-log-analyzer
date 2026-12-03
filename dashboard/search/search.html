@@ -1,0 +1,65 @@
+<div class="events-page">
+    <div class="topbar">
+        <div class="search-bar">
+            <input id="search-input" type="text" placeholder="Search">
+        </div>
+
+        <button id="search-refresh-btn" class="refresh-btn">
+            <span class="material-symbols-outlined">refresh</span>
+            Refresh
+        </button>
+    </div>
+
+    <div class="events-content">
+        <div class="card events-table-card">
+            <div class="table-wrapper">
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th class="check-col">
+                                <div class="bulk-tools">
+                                    <input type="checkbox" id="search-select-all">
+                                    <button id="search-delete-btn" class="icon-btn" title="Delete selected">
+                                        <span class="material-symbols-outlined">delete</span>
+                                    </button>
+                                    <button id="search-export-btn" class="icon-btn" title="Export selected">
+                                        <span class="material-symbols-outlined">file_export</span>
+                                    </button>
+                                </div>
+                            </th>
+                            <th>Last Seen</th>
+                            <th>Event Type</th>
+                            <th>Severity</th>
+                            <th>Origin</th>
+                            <th>OS</th>
+                            <th>Username</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="search-results"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="search-export-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button id="search-close-modal" class="close-btn">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+        <div class="modal-title">Export CSV</div>
+        <div id="search-csv-preview" class="csv-preview"></div>
+        <button id="search-download-btn" class="export-btn">Download CSV</button>
+    </div>
+</div>
+
+<div id="search-detail-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button id="search-detail-close" class="close-btn">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+        <div class="modal-title" id="search-detail-title"></div>
+        <div id="search-detail-content"></div>
+    </div>
+</div>
