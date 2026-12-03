@@ -127,6 +127,7 @@ async function initEvents() {
             event.event_type,
             severity.toUpperCase(),
             event.source_ip || 'localhost',
+            event.os || 'unknown',
             event.count
         ];
 
@@ -237,4 +238,5 @@ async function initEvents() {
     refreshBtn.addEventListener('click', fetchEvents);
 
     fetchEvents();
+    initSearch();
 }
