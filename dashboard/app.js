@@ -3,6 +3,7 @@ const allSidebarItems = document.querySelectorAll(".sidebar-item");
 const homeBtn = document.getElementById("nav-home");
 const eventsBtn = document.getElementById("nav-events");
 const searchBtn = document.getElementById("nav-search");
+const metricsBtn = document.getElementById("nav-metrics");
 const logoBtn = document.querySelector(".logo");
 
 let routeToken = 0;
@@ -59,10 +60,28 @@ async function loadSearchView() {
         const html = await response.text();
         if (token !== routeToken) return;
         app.innerHTML = html;
-        setActiveItem(null);
+        setActiveItem(searchBtn);
         if (typeof initSearchPage === "function") initSearchPage();
     } catch (e) {
         if (token === routeToken) app.textContent = "Failed to load search view.";
+    }
+}
+
+async function loadMetricsView() {
+    const token = ++routeToken;
+    try {
+        const response = await fetch("metrics/metrics.html");
+        if (!response.ok) {
+            if (token === routeToken) app.textContent = "Failed to load metrics view.";
+            return;
+        }
+        const html = await response.text();
+        if (token !== routeToken) return;
+        app.innerHTML = html;
+        setActiveItem(metricsBtn);
+        if (typeof initMetrics === "function") initMetrics();
+    } catch (e) {
+        if (token === routeToken) app.textContent = "Failed to load metrics view.";
     }
 }
 
@@ -70,6 +89,8 @@ function handleRoute() {
     const hash = window.location.hash || "#home";
     if (hash.startsWith("#search")) {
         loadSearchView();
+    } else if (hash === "#metrics") {
+        loadMetricsView();
     } else if (hash === "#events") {
         loadEventsView();
     } else {
@@ -97,17 +118,20 @@ if (searchBtn) {
     searchBtn.addEventListener("click", () => navigateTo("#search"));
 }
 
+if (metricsBtn) {
+    metricsBtn.addEventListener("click", () => navigateTo("#metrics"));
+}
+
 if (logoBtn) {
     logoBtn.addEventListener("click", () => navigateTo("#home"));
 }
 
 allSidebarItems.forEach((item) => {
     item.addEventListener("click", () => {
-        if (item !== homeBtn && item !== eventsBtn && item !== searchBtn) {
+        if (item !== homeBtn && item !== eventsBtn && item !== searchBtn && item !== metricsBtn) {
             setActiveItem(item);
         }
     });
 });
 
 handleRoute();
-
