@@ -1,0 +1,60 @@
+<div class="metrics-page">
+    <div class="topbar">
+        <div class="search-bar">
+            <input id="search-input" type="text" placeholder="Search metrics...">
+        </div>
+        <button id="refresh-btn" class="refresh-btn">
+            <span class="material-symbols-outlined">refresh</span>
+            Refresh
+        </button>
+    </div>
+
+    <div class="metrics-top-row">
+        <div class="card metrics-card">
+            <h3>Severity Rate</h3>
+            <div class="chart-wrapper">
+                <canvas id="severity-bar-chart"></canvas>
+            </div>
+        </div>
+        <div class="card metrics-card">
+            <h3>Latest Logs</h3>
+            <div class="chart-wrapper">
+                <canvas id="latest-logs-chart"></canvas>
+            </div>
+        </div>
+        <div class="card metrics-card">
+            <h3>Metric in severity</h3>
+            <div class="chart-wrapper">
+                <canvas id="severity-pie-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="metrics-mid-row">
+        <div class="card metrics-card">
+            <h3>Total Logs (All Time)</h3>
+            <div class="chart-wrapper">
+                <canvas id="total-logs-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="metrics-bottom-row">
+        <div class="card metrics-card">
+            <h3>Machine Status</h3>
+            <div id="machine-status-list" class="list-wrapper">
+            </div>
+        </div>
+        <div class="card metrics-card">
+            <h3>Avg logs per month</h3>
+            <div class="avg-metric-wrapper">
+                <h2>0</h2>
+                <div class="avg-breakdown">
+                    <span>Medium</span>
+                    <span>High</span>
+                    <span>Critical</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
