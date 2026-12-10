@@ -1,0 +1,259 @@
+* {
+    overflow: hidden;
+}
+
+.metrics-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: #e9edf2;
+}
+
+.metrics-page .topbar {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.metrics-page .search-bar {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 6px 10px;
+}
+
+#search-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+}
+
+.refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #0078d4;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 450;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+}
+
+.refresh-btn:hover {
+    background-color: #006cbe;
+}
+
+.refresh-btn .material-symbols-outlined {
+    font-size: 18px;
+    color: #ffffff;
+}
+
+.card {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.card h3 {
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: #000000;
+}
+
+.metrics-card h3 {
+    margin: 0 0 12px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.metrics-top-row {
+    display: flex;
+    gap: 16px;
+    flex: 1.2;
+    min-height: 0;
+}
+
+.metrics-top-row .metrics-card {
+    flex: 1;
+    min-width: 0;
+}
+
+.metrics-mid-row {
+    display: flex;
+    gap: 16px;
+    flex: 1.5;
+    min-height: 0;
+}
+
+.metrics-mid-row .metrics-card {
+    flex: 1;
+    min-width: 0;
+}
+
+.metrics-bottom-row {
+    display: flex;
+    gap: 16px;
+    flex: 0.8;
+    min-height: 0;
+}
+
+.metrics-bottom-row .metrics-card:first-child {
+    flex: 2;
+}
+
+.metrics-bottom-row .metrics-card:last-child {
+    flex: 1;
+}
+
+.chart-wrapper {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    min-height: 0;
+}
+
+.list-wrapper {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.avg-metric-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #0078d4;
+}
+
+.avg-metric-wrapper h2 {
+    font-size: 44px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.avg-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 12px;
+    width: 100%;
+}
+
+.avg-breakdown > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    background-color: #f8fafc;
+    flex: 1 1 60px;
+    max-width: 90px;
+    box-sizing: border-box;
+}
+
+.avg-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: #0078d4;
+    white-space: nowrap;
+}
+
+.avg-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+
+/* ---- Machine status rows ---- */
+.machine-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    margin-bottom: 8px;
+    background-color: #f8fafc;
+}
+
+.machine-row:last-child {
+    margin-bottom: 0;
+}
+
+.machine-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: #cbd5e1;
+}
+
+.machine-dot.online {
+    background-color: #41dc77;
+}
+
+.machine-dot.offline {
+    background-color: #cbd5e1;
+}
+
+.machine-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.machine-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.machine-os {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.machine-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0078d4;
+    white-space: nowrap;
+}
+
+.empty-state {
+    color: #64748b;
+    font-style: italic;
+    font-size: 13px;
+    padding: 8px 4px;
+}
