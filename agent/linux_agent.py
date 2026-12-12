@@ -1,6 +1,7 @@
 import time
 import re
 import os
+import glob
 import platform
 import socket
 import threading
@@ -19,34 +20,31 @@ AUTH_RULES = [
     {"pattern": r"Accepted publickey for (\S+) from (\S+)", "event_type": "ssh_success", "severity": "info"},
     {"pattern": r"Accepted password for (\S+) from (\S+)", "event_type": "ssh_success", "severity": "info"},
     {"pattern": r"Accepted keyboard-interactive/pam for (\S+) from (\S+)", "event_type": "ssh_success", "severity": "info"},
-    {"pattern": r"error: maximum authentication attempts exceeded for (\S+) from (\S+)", "event_type": "ssh_bruteforce", "severity": "high"},
-    {"pattern": r"[Tt]oo many authentication failures for (\S+) from (\S+)", "event_type": "ssh_bruteforce", "severity": "high"},
+    {"pattern": r"error: maximum authentication attempts exceeded for (?:invalid user )?(\S+) from (\S+)", "event_type": "ssh_bruteforce", "severity": "high"},
+    {"pattern": r"[Tt]oo many authentication failures for (?:invalid user )?(\S+) from (\S+)", "event_type": "ssh_bruteforce", "severity": "high"},
     {"pattern": r"Connection closed by (?:authenticating|invalid) user (\S+) (\S+)", "event_type": "ssh_disconnect", "severity": "low"},
     {"pattern": r"Disconnected from (?:authenticating|invalid) user (\S+) (\S+)", "event_type": "ssh_disconnect", "severity": "low"},
     {"pattern": r"pam_unix\(sshd:session\): session opened for user (\S+)", "event_type": "ssh_session_opened", "severity": "info"},
     {"pattern": r"pam_unix\(sshd:session\): session closed for user (\S+)", "event_type": "ssh_session_closed", "severity": "info"},
-    {"pattern": r"sudo:\s+(\S+)\s+:.*COMMAND=(.*)", "event_type": "sudo_command", "severity": "low", "fields": {"username": 1, "command": 2}},
+    {"pattern": r"sudo:\s+(\S+)\s+:.*COMMAND=", "event_type": "sudo_command", "severity": "low", "fields": {"username": 1}},
     {"pattern": r"sudo:.*authentication failure;.*user=(\S+)", "event_type": "sudo_failed", "severity": "medium"},
     {"pattern": r"su:.*FAILED SU \(to \S+\) (\S+) on", "event_type": "su_failed", "severity": "medium"},
     {"pattern": r"pam_unix\(su:session\): session opened for user (\S+) by", "event_type": "su_session", "severity": "high"},
     {"pattern": r"useradd\[\d+\]: new user: name=(\S+),", "event_type": "user_added", "severity": "high"},
     {"pattern": r"userdel\[\d+\]: delete user '(\S+)'", "event_type": "user_deleted", "severity": "high"},
     {"pattern": r"groupadd\[\d+\]: new group: name=(\S+),", "event_type": "group_added", "severity": "medium"},
-    {"pattern": r"usermod\[\d+\]: add '(\S+)' to group '(\S+)'", "event_type": "group_modified", "severity": "high", "fields": {"username": 1, "group": 2}},
+    {"pattern": r"usermod\[\d+\]: add '(\S+)' to group '(\S+)'", "event_type": "group_modified", "severity": "high", "fields": {"username": 1}},
     {"pattern": r"(?:passwd|chpasswd)\[\d+\]: password changed for (\S+)", "event_type": "password_changed", "severity": "medium"},
     {"pattern": r"login\[\d+\]: FAILED LOGIN .* FOR '(\S+)'", "event_type": "login_failed", "severity": "medium"},
     {"pattern": r"pam_unix\(login:session\): session opened for user (\S+)", "event_type": "login_session", "severity": "info"},
 ]
 
 SYSLOG_RULES = [
-    {"pattern": r"CRON\[\d+\]: \((\S+)\) CMD \((.*)\)", "event_type": "cron_command", "severity": "low", "fields": {"username": 1, "command": 2}},
+    {"pattern": r"CRON\[\d+\]: \((\S+)\) CMD \(", "event_type": "cron_command", "severity": "low", "fields": {"username": 1}},
     {"pattern": r"systemd\[\d+\]: Failed to start \S+", "event_type": "service_failed", "severity": "medium"},
     {"pattern": r"systemd\[\d+\]: Stopped \S+", "event_type": "service_stopped", "severity": "info"},
+    {"pattern": r"systemd\[\d+\]: Started Session \d+ of [Uu]ser (\S+?)\.?$", "event_type": "session_started", "severity": "info"},
     {"pattern": r"systemd\[\d+\]: Started \S+", "event_type": "service_started", "severity": "info"},
-    {"pattern": r"systemd\[\d+\]: Started Session \d+ of user (\S+)", "event_type": "session_started", "severity": "info"},
-    {"pattern": r"kernel:.*(?:Out of memory|oom-killer|Killed process)", "event_type": "kernel_oom", "severity": "high"},
-    {"pattern": r"kernel:.*(?:Kernel panic|BUG:|Oops:|general protection fault|Unable to handle kernel)", "event_type": "kernel_panic", "severity": "critical"},
-    {"pattern": r"kernel:.*segfault at", "event_type": "kernel_segfault", "severity": "medium"},
     {"pattern": r"dhclient\[\d+\]: DHCPREQUEST", "event_type": "dhcp_request", "severity": "info"},
 ]
 
@@ -60,36 +58,39 @@ DAEMON_RULES = [
     {"pattern": r"(?:error|failed|failure|refused|timed out)", "event_type": "daemon_error", "severity": "medium"},
 ]
 
+ACCESS = r'^(\S+) \S+ \S+ \[[^\]]*\] "\S+ '
+PROBES = r"wp-admin|wp-login|xmlrpc|phpmyadmin|\.env|\.git|\.htaccess|\.aws|config\.php|\.ssh|shell|cmd\.php|passwd|\.svn"
+
 NGINX_ACCESS_RULES = [
-    {"pattern": r'^(\S+) - - \[.*?\] "\S+ (\S*(?:wp-admin|wp-login|xmlrpc|phpmyadmin|\.env|\.git|\.htaccess|\.aws|config\.php|\.ssh|shell|cmd\.php|passwd|\.svn)\S*) HTTP/\d\.\d" \d{3} ', "fields": {"source_ip": 1, "path": 2}, "event_type": "nginx_suspicious_path", "severity": "high"},
-    {"pattern": r'^(\S+) - - \[.*?\] "\S+ (\S*(?:%27|union%20select|union\+select|select%20|1=1|sleep\()\S*) HTTP/\d\.\d" ', "fields": {"source_ip": 1, "path": 2}, "event_type": "nginx_sqli_attempt", "severity": "high"},
-    {"pattern": r'^(\S+) - - \[.*?\] "\S+ \S+ HTTP/\d\.\d" 5\d{2} ', "fields": {"source_ip": 1}, "event_type": "nginx_5xx", "severity": "high"},
-    {"pattern": r'^(\S+) - - \[.*?\] "\S+ \S+ HTTP/\d\.\d" 40[13] ', "fields": {"source_ip": 1}, "event_type": "nginx_access_denied", "severity": "medium"},
-    {"pattern": r'^(\S+) - - \[.*?\] "\S+ \S+ HTTP/\d\.\d" 404 ', "fields": {"source_ip": 1}, "event_type": "nginx_404", "severity": "low"},
+    {"pattern": "(?i)" + ACCESS + r"(\S*(?:" + PROBES + r")\S*) HTTP/[\d.]+\" \d{3} ", "fields": {"source_ip": 1, "path": 2}, "event_type": "nginx_suspicious_path", "severity": "high"},
+    {"pattern": "(?i)" + ACCESS + r"(\S*(?:%27|union%20select|union\+select|select%20|1=1|sleep\()\S*) HTTP/[\d.]+\" ", "fields": {"source_ip": 1, "path": 2}, "event_type": "nginx_sqli_attempt", "severity": "high"},
+    {"pattern": ACCESS + r'\S+ HTTP/[\d.]+" 5\d{2} ', "fields": {"source_ip": 1}, "event_type": "nginx_5xx", "severity": "high"},
+    {"pattern": ACCESS + r'\S+ HTTP/[\d.]+" 40[13] ', "fields": {"source_ip": 1}, "event_type": "nginx_access_denied", "severity": "medium"},
+    {"pattern": ACCESS + r'\S+ HTTP/[\d.]+" 404 ', "fields": {"source_ip": 1}, "event_type": "nginx_404", "severity": "low"},
 ]
 
 NGINX_ERROR_RULES = [
     {"pattern": r"\[(?:crit|alert|emerg)\].*", "event_type": "nginx_critical", "severity": "high"},
-    {"pattern": r"\[error\].*client: ([^,\s]+)", "fields": {"source_ip": 1}, "event_type": "nginx_error", "severity": "medium"},
     {"pattern": r"\[error\].*(?:upstream timed out|Connection refused|No such file or directory)", "event_type": "nginx_upstream_error", "severity": "medium"},
+    {"pattern": r"\[error\].*client: ([^,\s]+)", "fields": {"source_ip": 1}, "event_type": "nginx_error", "severity": "medium"},
     {"pattern": r"\[warn\].*", "event_type": "nginx_warn", "severity": "low"},
 ]
 
 APACHE_ACCESS_RULES = [
-    {"pattern": r'^(\S+) - - \[.*?\] "\S+ (\S*(?:wp-admin|wp-login|phpmyadmin|\.env|\.git|\.htaccess|\.aws|config\.php|\.ssh|shell|passwd)\S*) HTTP/\d\.\d" \d{3} ', "fields": {"source_ip": 1, "path": 2}, "event_type": "apache_suspicious_path", "severity": "high"},
-    {"pattern": r'^(\S+) - - \[.*?\] "\S+ \S+ HTTP/\d\.\d" 5\d{2} ', "fields": {"source_ip": 1}, "event_type": "apache_5xx", "severity": "high"},
-    {"pattern": r'^(\S+) - - \[.*?\] "\S+ \S+ HTTP/\d\.\d" 40[13] ', "fields": {"source_ip": 1}, "event_type": "apache_access_denied", "severity": "medium"},
+    {"pattern": "(?i)" + ACCESS + r"(\S*(?:" + PROBES + r")\S*) HTTP/[\d.]+\" \d{3} ", "fields": {"source_ip": 1, "path": 2}, "event_type": "apache_suspicious_path", "severity": "high"},
+    {"pattern": ACCESS + r'\S+ HTTP/[\d.]+" 5\d{2} ', "fields": {"source_ip": 1}, "event_type": "apache_5xx", "severity": "high"},
+    {"pattern": ACCESS + r'\S+ HTTP/[\d.]+" 40[13] ', "fields": {"source_ip": 1}, "event_type": "apache_access_denied", "severity": "medium"},
 ]
 
 APACHE_ERROR_RULES = [
-    {"pattern": r"\[(?:error|alert|crit|emerg)\].*\[client ([^\]\s]+)\]", "fields": {"source_ip": 1}, "event_type": "apache_error", "severity": "medium"},
-    {"pattern": r"\[warn\].*", "event_type": "apache_warn", "severity": "low"},
+    {"pattern": r"\[(?:\w+:)?(?:error|alert|crit|emerg)\].*\[client ([^\]\s]+)\]", "fields": {"source_ip": 1}, "event_type": "apache_error", "severity": "medium"},
+    {"pattern": r"\[(?:\w+:)?warn\].*", "event_type": "apache_warn", "severity": "low"},
 ]
 
 MYSQL_RULES = [
-    {"pattern": r"Access denied for user '([^']+)'@", "event_type": "mysql_auth_failed", "severity": "high", "fields": {"username": 1}},
+    {"pattern": r"Access denied for user '([^']+)'@'([^']*)'", "event_type": "mysql_auth_failed", "severity": "high"},
+    {"pattern": r"\[Warning\].*Aborted connection", "event_type": "mysql_aborted_connection", "severity": "medium"},
     {"pattern": r"\[ERROR\].*", "event_type": "mysql_error", "severity": "medium"},
-    {"pattern": r"\[Warning\] Aborted connection", "event_type": "mysql_aborted_connection", "severity": "medium"},
 ]
 
 POSTGRES_RULES = [
@@ -99,15 +100,15 @@ POSTGRES_RULES = [
 ]
 
 POSTFIX_RULES = [
-    {"pattern": r"SASL LOGIN authentication failed", "event_type": "smtp_auth_failed", "severity": "high"},
-    {"pattern": r"warning:.*Relay access denied", "event_type": "smtp_relay_denied", "severity": "medium"},
-    {"pattern": r"warning:.*does not resolve", "event_type": "smtp_dns_mismatch", "severity": "low"},
+    {"pattern": r"\[([^\]]+)\]: SASL \S+ authentication failed", "fields": {"source_ip": 1}, "event_type": "smtp_auth_failed", "severity": "high"},
+    {"pattern": r"RCPT from \S*\[([^\]]+)\]:.*Relay access denied", "fields": {"source_ip": 1}, "event_type": "smtp_relay_denied", "severity": "medium"},
+    {"pattern": r"warning:.*does not resolve to address (\S+?)[:\s]", "fields": {"source_ip": 1}, "event_type": "smtp_dns_mismatch", "severity": "low"},
     {"pattern": r"Connection refused", "event_type": "smtp_connection_refused", "severity": "low"},
 ]
 
 VSFTPD_RULES = [
-    {"pattern": r'FAIL LOGIN: Client "([^"]+)"', "fields": {"source_ip": 1}, "event_type": "ftp_failed_login", "severity": "medium"},
-    {"pattern": r'OK LOGIN: Client "([^"]+)"', "fields": {"source_ip": 1}, "event_type": "ftp_login", "severity": "info"},
+    {"pattern": r'\[([^\]]+)\] FAIL LOGIN: Client "([^"]+)"', "event_type": "ftp_failed_login", "severity": "medium"},
+    {"pattern": r'\[([^\]]+)\] OK LOGIN: Client "([^"]+)"', "event_type": "ftp_login", "severity": "info"},
 ]
 
 UFW_RULES = [
@@ -124,11 +125,12 @@ LOG_SOURCES = [
     {"path": "/var/log/apache2/access.log", "source": "apache-access", "rules": APACHE_ACCESS_RULES},
     {"path": "/var/log/apache2/error.log", "source": "apache-error", "rules": APACHE_ERROR_RULES},
     {"path": "/var/log/mysql/error.log", "source": "mysql", "rules": MYSQL_RULES},
-    {"path": "/var/log/postgresql/postgresql-main.log", "source": "postgresql", "rules": POSTGRES_RULES},
+    {"path": "/var/log/postgresql/postgresql-*.log", "source": "postgresql", "rules": POSTGRES_RULES},
     {"path": "/var/log/mail.log", "source": "postfix", "rules": POSTFIX_RULES},
     {"path": "/var/log/vsftpd.log", "source": "vsftpd", "rules": VSFTPD_RULES},
     {"path": "/var/log/ufw.log", "source": "ufw", "rules": UFW_RULES},
 ]
+
 
 def send_log(username, ip, raw_line, source, event_type, severity):
     payload = {
@@ -156,6 +158,15 @@ def send_log(username, ip, raw_line, source, event_type, severity):
     except requests.exceptions.RequestException as e:
         print(f"[!] network error: {e}")
 
+
+def clean_ip(ip):
+    if ip.startswith("::ffff:"):
+        ip = ip[7:]
+    if re.fullmatch(r"\d+\.\d+\.\d+\.\d+:\d+", ip):
+        ip = ip.rsplit(":", 1)[0]
+    return ip
+
+
 def process_line(line, source, rule_set):
     for rule in rule_set:
         match = re.search(rule["pattern"], line)
@@ -167,33 +178,51 @@ def process_line(line, source, rule_set):
 
         username = "unknown"
         if "username" in fields and fields["username"] <= len(groups):
-            username = groups[fields["username"] - 1]
+            username = groups[fields["username"] - 1] or "unknown"
 
         ip = "localhost"
         if "source_ip" in fields and fields["source_ip"] <= len(groups):
-            ip = groups[fields["source_ip"] - 1]
+            ip = clean_ip(groups[fields["source_ip"] - 1] or "localhost")
 
         send_log(username, ip, line.strip(), source, rule["event_type"], rule["severity"])
         break
 
-def tail_file(path, source, rule_set):
+
+def resolve_path(path):
+    if any(c in path for c in "*?["):
+        matches = glob.glob(path)
+        return max(matches, key=os.path.getmtime) if matches else path
+    return path
+
+
+def tail_file(pattern, source, rule_set):
+    first_open = True
     while True:
+        path = resolve_path(pattern)
         try:
             ino = os.stat(path).st_ino
             with open(path, "r", errors="replace") as f:
-                f.seek(0, 2)
+                if first_open:
+                    f.seek(0, 2)
+                first_open = False
+                buf = ""
                 while True:
-                    line = f.readline()
-                    if line:
-                        process_line(line, source, rule_set)
+                    chunk = f.readline()
+                    if chunk:
+                        buf += chunk
+                        if buf.endswith("\n"):
+                            process_line(buf, source, rule_set)
+                            buf = ""
                         continue
                     try:
-                        if os.stat(path).st_ino != ino:
-                            break
+                        st = os.stat(path)
                     except FileNotFoundError:
+                        break
+                    if st.st_ino != ino or st.st_size < f.tell():
                         break
                     time.sleep(0.5)
         except FileNotFoundError:
+            first_open = False
             print(f"[!] {path} not found, retrying in 10s")
             time.sleep(10)
         except PermissionError:
@@ -202,6 +231,7 @@ def tail_file(path, source, rule_set):
         except Exception as e:
             print(f"[!] error reading {path}: {e}, retrying in 10s")
             time.sleep(10)
+
 
 def main():
     for watcher in LOG_SOURCES:
@@ -218,6 +248,7 @@ def main():
             time.sleep(1)
     except KeyboardInterrupt:
         print("\n[*] agent stopped.")
+
 
 if __name__ == "__main__":
     main()
