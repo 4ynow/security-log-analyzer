@@ -4,6 +4,7 @@ const homeBtn = document.getElementById("nav-home");
 const eventsBtn = document.getElementById("nav-events");
 const searchBtn = document.getElementById("nav-search");
 const metricsBtn = document.getElementById("nav-metrics");
+const tracesBtn = document.getElementById("nav-traces");
 const logoBtn = document.querySelector(".logo");
 
 let routeToken = 0;
@@ -85,12 +86,32 @@ async function loadMetricsView() {
     }
 }
 
+async function loadTracesView() {
+    const token = ++routeToken;
+    try {
+        const response = await fetch("traces/traces.html");
+        if (!response.ok) {
+            if (token === routeToken) app.textContent = "Failed to load traces view.";
+            return;
+        }
+        const html = await response.text();
+        if (token !== routeToken) return;
+        app.innerHTML = html;
+        setActiveItem(tracesBtn);
+        if (typeof initTraces === "function") initTraces();
+    } catch (e) {
+        if (token === routeToken) app.textContent = "Failed to load traces view.";
+    }
+}
+
 function handleRoute() {
     const hash = window.location.hash || "#home";
     if (hash.startsWith("#search")) {
         loadSearchView();
     } else if (hash === "#metrics") {
         loadMetricsView();
+    } else if (hash === "#traces") {
+        loadTracesView();
     } else if (hash === "#events") {
         loadEventsView();
     } else {
@@ -122,16 +143,21 @@ if (metricsBtn) {
     metricsBtn.addEventListener("click", () => navigateTo("#metrics"));
 }
 
+if (tracesBtn) {
+    tracesBtn.addEventListener("click", () => navigateTo("#traces"));
+}
+
 if (logoBtn) {
     logoBtn.addEventListener("click", () => navigateTo("#home"));
 }
 
 allSidebarItems.forEach((item) => {
     item.addEventListener("click", () => {
-        if (item !== homeBtn && item !== eventsBtn && item !== searchBtn && item !== metricsBtn) {
+        if (item !== homeBtn && item !== eventsBtn && item !== searchBtn && item !== metricsBtn && item !== tracesBtn) {
             setActiveItem(item);
         }
     });
 });
 
 handleRoute();
+
