@@ -21,19 +21,25 @@ if (!is_array($data) || empty($data)) {
 
 $db->beginTransaction();
 try {
-    $stmt = $db->prepare("DELETE FROM logs WHERE event_type = ? AND severity = ? AND source_ip IS ? AND agent_id = ?");
+    $byId = $db->prepare("DELETE FROM logs WHERE id = ?");
+    $byGroup = $db->prepare("DELETE FROM logs WHERE event_type = ? AND severity = ? AND source_ip IS ? AND agent_id = ?");
     $deleted = 0;
     foreach ($data as $e) {
+        if (isset($e['id'])) {
+            $byId->execute([(int)$e['id']]);
+            $deleted += $byId->rowCount();
+            continue;
+        }
         if (!isset($e['event_type'], $e['severity'], $e['agent_id'])) {
             continue;
         }
-        $stmt->execute([
+        $byGroup->execute([
             $e['event_type'],
             $e['severity'],
             $e['source_ip'] ?? null,
             $e['agent_id'],
         ]);
-        $deleted += $stmt->rowCount();
+        $deleted += $byGroup->rowCount();
     }
     $db->commit();
     echo json_encode(['status' => 'ok', 'deleted' => $deleted]);
