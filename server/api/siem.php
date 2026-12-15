@@ -11,10 +11,23 @@ $months = $db->query("
 ")->fetchAll(PDO::FETCH_ASSOC);
 
 $stmt = $db->prepare("
-    SELECT COUNT(*) AS total, SUM(timestamp >= ?) AS today, SUM(timestamp >= ?) AS month
+    SELECT COUNT(*) AS total,
+           SUM(timestamp >= ?) AS today,
+           SUM(timestamp >= ?) AS week,
+           SUM(timestamp >= ?) AS month,
+           SUM(timestamp >= ?) AS year,
+           SUM(severity = 'critical') AS critical,
+           SUM(severity = 'high') AS high,
+           SUM(severity = 'medium') AS medium,
+           COUNT(DISTINCT agent_id) AS agents
     FROM logs
 ");
-$stmt->execute([gmdate('Y-m-d 00:00:00'), gmdate('Y-m-01 00:00:00')]);
+$stmt->execute([
+    gmdate('Y-m-d 00:00:00'),
+    gmdate('Y-m-d 00:00:00', time() - 6 * 86400),
+    gmdate('Y-m-01 00:00:00'),
+    gmdate('Y-01-01 00:00:00')
+]);
 $counts = $stmt->fetch(PDO::FETCH_ASSOC);
 
 $types = $db->query("
@@ -36,7 +49,13 @@ echo json_encode([
     'months' => $months,
     'total' => (int)$counts['total'],
     'today' => (int)$counts['today'],
+    'week' => (int)$counts['week'],
     'month' => (int)$counts['month'],
+    'year' => (int)$counts['year'],
+    'critical' => (int)$counts['critical'],
+    'high' => (int)$counts['high'],
+    'medium' => (int)$counts['medium'],
+    'agents' => (int)$counts['agents'],
     'types' => $types,
     'recent' => $recent
 ]);
