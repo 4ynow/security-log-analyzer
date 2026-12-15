@@ -1,0 +1,38 @@
+<div class="siem-page">
+    <div class="topbar">
+        <div class="search-bar">
+            <input id="search-input" type="text" placeholder="Search logs">
+        </div>
+        <button id="refresh-btn" class="refresh-btn">
+            <span class="material-symbols-outlined">refresh</span>
+            Refresh
+        </button>
+    </div>
+
+    <div class="siem-top-row">
+        <div class="card siem-card">
+            <h3>All Events</h3>
+            <div class="chart-wrapper">
+                <canvas id="siem-chart"></canvas>
+            </div>
+        </div>
+        <div class="card siem-card">
+            <h3>Total Events</h3>
+            <div class="avg-metric-wrapper">
+                <h2 id="siem-total">0</h2>
+                <div id="siem-stats" class="siem-stats"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="siem-bottom-row">
+        <div class="card siem-card">
+            <h3>Recent Events</h3>
+            <div id="siem-recent" class="list-wrapper"></div>
+        </div>
+        <div class="card siem-card">
+            <h3>Top Event Types</h3>
+            <div id="siem-types" class="list-wrapper"></div>
+        </div>
+    </div>
+</div>
