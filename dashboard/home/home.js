@@ -211,11 +211,11 @@ async function updateMetricChart(range) {
     const data = await response.json();
 
     const colorMap = {
-        'critical': '#960303',
-        'high': '#ff2525',
-        'medium': '#ffd738',
-        'low': '#05ff5d',
-        'info': '#187cff'
+        critical: '#b91c1c',
+        high:     '#ea580c',
+        medium:   '#f59e0b',
+        low:      '#0078d4',
+        info:     '#94a3b8'
     };
 
     const severities = ['critical', 'high', 'medium', 'low', 'info'];
