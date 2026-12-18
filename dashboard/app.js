@@ -5,6 +5,8 @@ const eventsBtn = document.getElementById("nav-events");
 const searchBtn = document.getElementById("nav-search");
 const metricsBtn = document.getElementById("nav-metrics");
 const tracesBtn = document.getElementById("nav-traces");
+const siemBtn = document.getElementById("nav-siem");
+const settingsBtn = document.getElementById("nav-settings");
 const logoBtn = document.querySelector(".logo");
 
 let routeToken = 0;
@@ -104,6 +106,42 @@ async function loadTracesView() {
     }
 }
 
+async function loadSiemView() {
+    const token = ++routeToken;
+    try {
+        const response = await fetch("siem/siem.html");
+        if (!response.ok) {
+            if (token === routeToken) app.textContent = "Failed to load SIEM view.";
+            return;
+        }
+        const html = await response.text();
+        if (token !== routeToken) return;
+        app.innerHTML = html;
+        setActiveItem(siemBtn);
+        if (typeof initSiem === "function") initSiem();
+    } catch (e) {
+        if (token === routeToken) app.textContent = "Failed to load SIEM view.";
+    }
+}
+
+async function loadSettingsView() {
+    const token = ++routeToken;
+    try {
+        const response = await fetch("settings/settings.html");
+        if (!response.ok) {
+            if (token === routeToken) app.textContent = "Failed to load settings view.";
+            return;
+        }
+        const html = await response.text();
+        if (token !== routeToken) return;
+        app.innerHTML = html;
+        setActiveItem(settingsBtn);
+        if (typeof initSettings === "function") initSettings();
+    } catch (e) {
+        if (token === routeToken) app.textContent = "Failed to load settings view.";
+    }
+}
+
 function handleRoute() {
     const hash = window.location.hash || "#home";
     if (hash.startsWith("#search")) {
@@ -112,6 +150,10 @@ function handleRoute() {
         loadMetricsView();
     } else if (hash === "#traces") {
         loadTracesView();
+    } else if (hash === "#siem") {
+        loadSiemView();
+    } else if (hash === "#settings") {
+        loadSettingsView();
     } else if (hash === "#events") {
         loadEventsView();
     } else {
@@ -147,13 +189,21 @@ if (tracesBtn) {
     tracesBtn.addEventListener("click", () => navigateTo("#traces"));
 }
 
+if (siemBtn) {
+    siemBtn.addEventListener("click", () => navigateTo("#siem"));
+}
+
+if (settingsBtn) {
+    settingsBtn.addEventListener("click", () => navigateTo("#settings"));
+}
+
 if (logoBtn) {
     logoBtn.addEventListener("click", () => navigateTo("#home"));
 }
 
 allSidebarItems.forEach((item) => {
     item.addEventListener("click", () => {
-        if (item !== homeBtn && item !== eventsBtn && item !== searchBtn && item !== metricsBtn && item !== tracesBtn) {
+        if (item !== homeBtn && item !== eventsBtn && item !== searchBtn && item !== metricsBtn && item !== tracesBtn && item !== siemBtn && item !== settingsBtn) {
             setActiveItem(item);
         }
     });
