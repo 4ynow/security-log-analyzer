@@ -1,110 +1,94 @@
 <div class="settings-page">
     <div class="settings-layout">
-        <div class="card settings-nav">
-            <div class="settings-nav-item active" data-panel="appearance">
-                <span class="material-symbols-outlined">palette</span>
-                <span>Appearance</span>
+        <div class="settings-nav">
+            <div class="settings-nav-item active">
+                <span class="material-symbols-outlined">settings</span>
+                <span>General</span>
             </div>
-            <div class="settings-nav-item" data-panel="data">
-                <span class="material-symbols-outlined">database</span>
+            <div class="settings-nav-item">
+                <span class="material-symbols-outlined">file_export</span>
                 <span>Data</span>
             </div>
-            <div class="settings-nav-item danger" data-panel="danger">
-                <span class="material-symbols-outlined">warning</span>
-                <span>Danger Zone</span>
+            <div class="settings-nav-item danger">
+                <span class="material-symbols-outlined">delete</span>
+                <span>Danger</span>
             </div>
         </div>
 
         <div class="settings-content">
-            <div id="settings-message" class="settings-message"></div>
-
-            <div class="card settings-panel active" data-panel="appearance">
-                <h3>Appearance</h3>
-                <div class="settings-row stacked">
-                    <div class="settings-info">
-                        <div class="settings-title">Theme</div>
-                        <div class="settings-desc">Choose how LogSec looks. System follows your device setting.</div>
+            <div class="settings-panel active">
+                <div class="settings-card">
+                    <h3>General</h3>
+                    <div class="settings-row">
+                        <div class="settings-info">
+                            <div class="settings-title">API Key</div>
+                            <div class="settings-desc">Used by the agent to send logs.</div>
+                        </div>
+                        <div class="settings-controls">
+                            <span class="settings-value">key123</span>
+                            <button class="settings-btn" data-copy="key123">Copy</button>
+                        </div>
                     </div>
-                    <div class="settings-themes">
-                        <button type="button" class="settings-theme" data-choice="light">
-                            <span class="settings-theme-preview light"><span></span></span>
-                            <span class="settings-theme-label">Light</span>
-                        </button>
-                        <button type="button" class="settings-theme" data-choice="dark">
-                            <span class="settings-theme-preview dark"><span></span></span>
-                            <span class="settings-theme-label">Dark</span>
-                        </button>
-                        <button type="button" class="settings-theme" data-choice="system">
-                            <span class="settings-theme-preview system"><span></span></span>
-                            <span class="settings-theme-label">System</span>
-                        </button>
+                    <div class="settings-row">
+                        <div class="settings-info">
+                            <div class="settings-title">Ingest endpoint</div>
+                            <div class="settings-desc">Where the agent posts events.</div>
+                        </div>
+                        <div class="settings-controls">
+                            <span class="settings-value">http://127.0.0.1:8080/server/ingest.php</span>
+                            <button class="settings-btn" data-copy="http://127.0.0.1:8080/server/ingest.php">Copy</button>
+                        </div>
+                    </div>
+                    <div class="settings-row">
+                        <div class="settings-info">
+                            <div class="settings-title">Logs in database</div>
+                            <div class="settings-desc">Total events stored right now.</div>
+                        </div>
+                        <div class="settings-controls">
+                            <span class="settings-value" id="settings-log-count">—</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="card settings-panel" data-panel="data">
-                <h3>Data</h3>
-                <div class="settings-row">
-                    <div class="settings-info">
-                        <div class="settings-title">Records stored</div>
+            <div class="settings-panel">
+                <div class="settings-card">
+                    <h3>Data</h3>
+                    <div class="settings-message"></div>
+                    <div class="settings-row">
+                        <div class="settings-info">
+                            <div class="settings-title">Export logs</div>
+                            <div class="settings-desc">Download every event.</div>
+                        </div>
+                        <div class="settings-controls">
+                            <button class="settings-btn" id="settings-export-json">
+                                <span class="material-symbols-outlined">file_export</span>
+                                Export JSON
+                            </button>
+                            <button class="settings-btn" id="settings-export-csv">
+                                <span class="material-symbols-outlined">file_export</span>
+                                Export CSV
+                            </button>
+                        </div>
                     </div>
-                    <div id="settings-total" class="settings-value">0</div>
-                </div>
-                <div class="settings-row">
-                    <div class="settings-info">
-                        <div class="settings-title">Oldest record</div>
-                    </div>
-                    <div id="settings-oldest" class="settings-value">-</div>
-                </div>
-                <div class="settings-row">
-                    <div class="settings-info">
-                        <div class="settings-title">Newest record</div>
-                    </div>
-                    <div id="settings-newest" class="settings-value">-</div>
-                </div>
-                <div class="settings-row">
-                    <div class="settings-info">
-                        <div class="settings-title">Export all records</div>
-                        <div class="settings-desc">Download every record as a CSV file.</div>
-                    </div>
-                    <button id="settings-export-btn" class="settings-btn" type="button">
-                        <span class="material-symbols-outlined">file_export</span>
-                        Export CSV
-                    </button>
                 </div>
             </div>
 
-            <div class="card settings-panel settings-danger" data-panel="danger">
-                <h3>Danger Zone</h3>
-                <div class="settings-row">
-                    <div class="settings-info">
-                        <div class="settings-title">Delete old records</div>
-                        <div class="settings-desc">Permanently delete records older than the selected period.</div>
-                    </div>
-                    <div class="settings-controls">
-                        <select id="settings-older" class="settings-select">
-                            <option value="30">30 days</option>
-                            <option value="90" selected>90 days</option>
-                            <option value="180">6 months</option>
-                            <option value="365">1 year</option>
-                        </select>
-                        <button id="settings-older-btn" class="settings-btn danger" type="button">
-                            <span class="material-symbols-outlined">delete</span>
-                            Delete
-                        </button>
-                    </div>
-                </div>
-                <div class="settings-row">
-                    <div class="settings-info">
-                        <div class="settings-title">Delete all records</div>
-                        <div class="settings-desc">Permanently delete every record. This cannot be undone. Type DELETE to confirm.</div>
-                    </div>
-                    <div class="settings-controls">
-                        <input id="settings-confirm" class="settings-input" type="text" placeholder="Type DELETE" autocomplete="off">
-                        <button id="settings-delete-all-btn" class="settings-btn danger" type="button" disabled>
-                            <span class="material-symbols-outlined">delete</span>
-                            Delete all
-                        </button>
+            <div class="settings-panel">
+                <div class="settings-card">
+                    <h3>Danger</h3>
+                    <div class="settings-message"></div>
+                    <div class="settings-row">
+                        <div class="settings-info">
+                            <div class="settings-title">Clear all logs</div>
+                            <div class="settings-desc">Permanently deletes every event in the database.</div>
+                        </div>
+                        <div class="settings-controls">
+                            <button class="settings-btn danger" id="settings-clear">
+                                <span class="material-symbols-outlined">delete</span>
+                                Clear all logs
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
