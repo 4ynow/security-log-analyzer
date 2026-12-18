@@ -1,0 +1,229 @@
+.settings-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: #e9edf2;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.settings-layout {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.settings-nav {
+    width: 220px;
+    flex-shrink: 0;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+.settings-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #334155;
+    cursor: pointer;
+}
+
+.settings-nav-item .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.settings-nav-item:hover {
+    background-color: #f1f5f9;
+}
+
+.settings-nav-item.active {
+    background-color: #e9edf2;
+    color: #0078d4;
+    font-weight: 500;
+}
+
+.settings-nav-item.danger {
+    color: #b91c1c;
+}
+
+.settings-nav-item.danger.active {
+    background-color: #f1f5f9;
+    color: #b91c1c;
+}
+
+.settings-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-panel {
+    display: none;
+}
+
+.settings-panel.active {
+    display: block;
+}
+
+.settings-card {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.settings-card h3 {
+    margin: 0 0 12px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 15px;
+    font-weight: 500;
+    color: #334155;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.settings-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.settings-info {
+    min-width: 0;
+}
+
+.settings-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.settings-desc {
+    margin-top: 2px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.settings-value {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 13px;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.settings-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.settings-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #0078d4;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Roboto', sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.settings-btn:hover {
+    background-color: #006cbe;
+}
+
+.settings-btn .material-symbols-outlined {
+    font-size: 18px;
+    color: inherit;
+}
+
+.settings-btn.danger {
+    background-color: #ffffff;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+}
+
+.settings-btn.danger:hover {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
+
+.settings-btn[data-copy] {
+    position: relative;
+}
+
+.copy-tooltip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #334155;
+    color: #ffffff;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.copy-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #334155;
+}
+
+.settings-message {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background-color: #f8fafc;
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 12px;
+}
+
+.settings-message:empty {
+    display: none;
+}
+
+.settings-message.ok {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+.settings-message.error {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
