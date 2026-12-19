@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="banner.jpeg" alt="LogSec" width="100%">
+</p>
+
 # LogSec
 
 A lightweight, self-hosted security log analyzer. Agents collect security-relevant events from Linux and Windows machines, a PHP and SQLite server stores them, and a web dashboard lets you search, visualize and investigate what happened.
