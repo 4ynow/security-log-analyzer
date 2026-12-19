@@ -1,5 +1,5 @@
 __pycache__/
 .venv/
 .env
-server/siem.db*
+server/db/siem.db*
  
